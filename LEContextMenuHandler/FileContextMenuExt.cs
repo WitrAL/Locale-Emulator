@@ -41,8 +41,8 @@ namespace LEContextMenuHandler
         private readonly IntPtr _menuBmpBlue = IntPtr.Zero;
         private readonly IntPtr _menuBmpYellow = IntPtr.Zero;
         private readonly List<LEMenuItem> menuItems = new List<LEMenuItem>();
-        private IntPtr _menuBmpGray = IntPtr.Zero;
-        private IntPtr _menuBmpPink = IntPtr.Zero;
+        private readonly IntPtr _menuBmpGray = IntPtr.Zero;
+        private readonly IntPtr _menuBmpPink = IntPtr.Zero;
         private string _selectedFile;
 
         public FileContextMenuExt()
@@ -185,16 +185,17 @@ namespace LEContextMenuHandler
 
         ~FileContextMenuExt()
         {
-            if (_menuBmpPink != IntPtr.Zero)
-            {
-                NativeMethods.DeleteObject(_menuBmpPink);
-                _menuBmpPink = IntPtr.Zero;
-            }
-            if (_menuBmpGray != IntPtr.Zero)
-            {
-                NativeMethods.DeleteObject(_menuBmpGray);
-                _menuBmpGray = IntPtr.Zero;
-            }
+            // Each GetHbitmap call creates one owned handle, even when several items share it.
+            DeleteMenuBitmap(_menuBmpPink);
+            DeleteMenuBitmap(_menuBmpGray);
+            DeleteMenuBitmap(_menuBmpBlue);
+            DeleteMenuBitmap(_menuBmpYellow);
+        }
+
+        private static void DeleteMenuBitmap(IntPtr bitmap)
+        {
+            if (bitmap != IntPtr.Zero)
+                NativeMethods.DeleteObject(bitmap);
         }
 
         private void OnVerbDisplayFileName(string cmd)
